@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>uma :dots - plateforme de brief</title>
+<style>
+:root{--bg1:#090d19;--bg2:#170d2c;--bg3:#2b0b4a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--txt:#fff;--muted:rgba(255,255,255,.7);--pink:#ff2bd6;--violet:#8b3dff;--green:#3ddc97;--red:#ff7a80}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--txt);background:radial-gradient(circle at 10% 0, rgba(255,43,214,.18), transparent 30%),linear-gradient(135deg,var(--bg1),var(--bg2) 45%,var(--bg3));min-height:100vh} .page{max-width:1100px;margin:0 auto;padding:28px 18px 56px}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:24px}.badge{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,rgba(255,43,214,.18),rgba(139,61,255,.32));position:relative;border:1px solid rgba(255,255,255,.14)} .badge:before{content:'';position:absolute;left:12px;top:14px;width:24px;height:7px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--violet))}.badge:after{content:'';position:absolute;right:10px;bottom:10px;width:16px;height:16px;border-radius:999px;background:var(--pink);box-shadow:0 0 18px rgba(255,43,214,.4)} .logo{font-size:30px;font-weight:800;margin:0}.logo .a{color:var(--pink)} h1{margin:2px 0 6px;font-size:32px} p{margin:0;color:var(--muted);line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.25)} .card+.card{margin-top:16px} .title{margin:0 0 12px;font-size:18px;font-weight:800;display:flex;gap:10px;align-items:center}.title:before{content:'';width:10px;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--violet))}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.f{display:flex;flex-direction:column;gap:7px}.f label{font-size:13px;font-weight:700}.f small{font-size:12px;color:var(--muted)} .req:after{content:' *';color:#ff8ab0} .hidden{display:none!important}
+input,select,textarea,.fake-select-btn{width:100%;padding:12px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:14px;outline:none} input:focus,select:focus,textarea:focus,.fake-select-btn:focus{border-color:rgba(255,43,214,.8);box-shadow:0 0 0 4px rgba(255,43,214,.12)} option{color:#111} textarea{min-height:120px;resize:vertical}.c12{grid-column:span 12}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:none;border-radius:14px;padding:13px 15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff}.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12)}.danger{background:rgba(255,122,128,.12);color:#ffd4d7;border:1px solid rgba(255,122,128,.2)}
+.line{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;margin-top:12px;background:rgba(255,255,255,.035)} .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.note{display:inline-block;padding:9px 12px;border-radius:999px;background:rgba(255,43,214,.12);border:1px solid rgba(255,43,214,.22);font-size:12px;color:#fce7f3}.msg{display:none;margin-top:14px;padding:14px 16px;border-radius:16px}.ok{background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.25)}.ko{background:rgba(255,122,128,.1);border:1px solid rgba(255,122,128,.25)}
+.multi-support{position:relative}.fake-select-btn{text-align:left;cursor:pointer;position:relative}.fake-select-btn::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);opacity:.9}.checklist{display:none;position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:6px;border:1px solid rgba(255,255,255,.12);background:#171b2a;border-radius:14px;max-height:220px;overflow:auto;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.35)}.checklist.open{display:block}.check-item{display:flex;align-items:center;gap:8px;padding:6px 4px}.check-item input{width:auto;margin:0}.hint-small{margin-top:8px;color:var(--muted);font-size:12px}
+.confirm-wrap{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(3,7,18,.45);
+  backdrop-filter:blur(4px);
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.confirm-wrap.show{
+  display:flex;
+}
+
+.confirm-card{
+  width:min(520px,100%);
+  background:#0f1528;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  text-align:center;
+  transform:translateY(12px) scale(.98);
+  opacity:0;
+}
+
+.confirm-wrap.show .confirm-card{
+  animation:modalIn .35s ease forwards;
+}
+
+.check-circle{
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  margin:0 auto 16px;
+  background:rgba(61,220,151,.14);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(61,220,151,.28);
+  transform:scale(.55);
+  opacity:0;
+}
+
+.check-mark{
+  font-size:36px;
+  color:#6EF3B8;
+  transform:scale(.5);
+  opacity:0;
+}
+
+.confirm-wrap.show .check-circle{
+  animation:checkPop .48s cubic-bezier(.2,.9,.2,1.2) .12s forwards, checkGlow .9s ease .55s;
+}
+
+.confirm-wrap.show .check-mark{
+  animation:checkPop .38s cubic-bezier(.2,.9,.2,1.2) .26s forwards;
+}
+
+.confirm-title{
+  font-size:22px;
+  font-weight:800;
+  margin:0 0 8px;
+}
+
+.confirm-sub{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+  margin:0 0 18px;
+}
+
+.ghost{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  color:#fff;
+}
+
+@keyframes modalIn{
+  0%{
+    transform:translateY(12px) scale(.98);
+    opacity:0;
+  }
+  100%{
+    transform:translateY(0) scale(1);
+    opacity:1;
+  }
+}
+
+@keyframes checkPop{
+  0%{
+    transform:scale(.55);
+    opacity:0;
+  }
+  70%{
+    transform:scale(1.12);
+    opacity:1;
+  }
+  100%{
+    transform:scale(1);
+    opacity:1;
+  }
+}
+
+@keyframes checkGlow{
+  0%{
+    box-shadow:0 0 0 rgba(61,220,151,0);
+  }
+  50%{
+    box-shadow:0 0 26px rgba(61,220,151,.45);
+  }
+  100%{
+    box-shadow:0 0 0 rgba(61,220,151,0);
+  }
+}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.c12,.c6,.c4,.c3,.c2{grid-column:span 1}.hero{align-items:flex-start}}
+</style></head><body><div class="page">
+<div class="hero"><div class="badge" aria-hidden="true"></div><div><p class="logo">uma<span class="a">:</span>dots</p><h1>Réception des briefs agences</h1><p>Le brief est envoyé automatiquement à la personne en charge côté uma:ndots</p></div></div>
+<form id="form">
+<div class="card"><h2 class="title">1. Informations obligatoires</h2><div class="grid">
+<div class="f c6"><label class="req">Annonceur</label><input id="advertiser" list="advertisers" required><datalist id="advertisers"></datalist></div>
+<div class="f c6"><label>Account assigné</label><div id="owner" style="padding:12px 13px;margin-top:5px;color:white;opacity:0.7;font-weight:600"></div></div>
+<div class="f c6"><label class="req">Nom de campagne</label><input id="campaignName" required></div>
+<div class="f c6"><label class="req">Objectif</label><select id="objective" required></select></div>
+<div class="f c6"><label class="req">Cible</label><input id="targetAudience" required></div>
+<div class="f c6"><label class="req">Géolocalisation</label><input id="geo" required></div>
+<div class="f c3"><label class="req">Date de début</label><input id="startDate" type="date" required></div>
+<div class="f c3"><label class="req">Date de fin</label><input id="endDate" type="date" required></div>
+<div class="f c3"><label class="req">Contact agence (Prénom + Nom)</label><input id="agencyContactName" required></div>
+<div class="f c3"><label class="req">Email du contact</label><input id="agencyContactEmail" type="email" required></div>
+<div class="f c3"><label>Autre contact optionnel à mettre en Cc</label><input id="agencyContactCc" type="email"></div>
+<div class="f c4"><label>Agence</label><input id="agencyName"></div>
+<div class="f c4"><label>Budget global</label><input id="budgetTotal" type="number" min="0" step="0.01"></div>
+</div></div>
+<div class="card"><h2 class="title">2. Deadline de rendu</h2><div class="grid"><div class="f c4"><label class="req">Deadline souhaitée</label><input id="deadline" type="date" required></div><div class="f c4"><label>&nbsp;</label><label><input id="urgentExceptional" type="checkbox"> Urgence exceptionnelle</label><small>À cocher uniquement pour une demande inférieure à 5 jours ouvrés.</small></div></div><div id="deadlineHint" class="note">Le délai standard minimum est de 5 jours ouvrés.</div></div>
+<div class="card"><h2 class="title">3. Lignes média anticipées</h2><p style="margin-bottom:10px;color:var(--muted)">Vous pouvez compléter cette section si vous avez déjà une idée des dispositifs souhaités. Sinon, vous pouvez la laisser vide : notre équipe proposera une recommandation adaptée à votre brief.</p><p class="hint-small">Pour les leviers avec plusieurs supports disponibles, utilisez la liste déroulante avec cases à cocher.</p><div id="lines"></div><div class="btns"><button type="button" class="btn secondary" id="addLine">+ Ajouter une ligne média</button></div></div>
+<div class="card"><h2 class="title">4. Commentaires libres</h2><div class="f c12"><label>Commentaires</label><textarea id="agencyComments" placeholder="Contexte, contraintes, mandatories, historique campagne, attentes spécifiques, etc."></textarea></div></div>
+<div class="btns"><button class="btn primary" id="submitBtn" type="submit">Envoyer le brief</button><button class="btn secondary" type="button" id="resetBtn">Réinitialiser</button></div>
+<div class="msg ok" id="ok"></div><div class="msg ko" id="ko"></div>
+</form></div>
+<div class="confirm-wrap" id="confirmWrap"><div class="confirm-card"><div class="check-circle"><div class="check-mark">✓</div></div><p class="confirm-title">Brief envoyé avec succès</p><p class="confirm-sub">La demande a bien été transmise à l’équipe uma:ndots. Vous pouvez fermer cette page ou préparer un nouveau brief.</p><div class="btns" style="justify-content:center"><button type="button" class="btn ghost" id="closeConfirm">Fermer le message</button><button type="button" class="btn primary" id="newBriefBtn">Créer un nouveau brief</button></div></div></div>
+<script>
+const CFG = {"accountAssignment": {"123 Pare-Brise": "Julie", "ABBVIE SAS": "Julie", "Accor": "Julie", "Accor Luxe": "Julie", "ACER": "Julie", "ACTIS": "Julie", "Adagio": "Julie", "adobe": "Julie", "AFNOR": "Julie", "Aicole": "Julie", "AIF": "Julie", "Air France": "Julie", "Aldi": "Célia", "Algopaint": "Julie", "Alliance des crus bourgeois du medoc": "Célia", "Allianz": "Julie", "Alma Food": "Julie", "Andorre": "Julie", "ANFA": "Célia", "Antargaz Finagaz": "Julie", "Aoste SNC": "Julie", "APC": "Julie", "APEC": "Julie", "API": "Célia", "APRIL": "Julie", "APRR": "Julie", "ARKEA": "Julie", "Armee du salut": "Julie", "Asics": "Célia", "ASL Polygone Riviera": "Julie", "Asmodée": "Célia", "Atlantem": "Julie", "Atlantic": "Fanny", "Atout France": "Célia", "Atrya": "Julie", "Auriège": "Julie", "AVIVA": "Julie", "Azzaro": "Julie", "Barilla": "Fanny", "BDL Club Invest": "Fanny", "Beautiful India": "Julie", "Bel": "Julie", "Besson Chaussures SAS": "Julie", "BHV": "Julie", "Biocoop": "Julie", "Bion3": "Fanny", "BIVB": "Célia", "BM Est": "Julie", "BNIC": "Julie", "BoConcept": "Julie", "BoConcept_LUX": "Julie", "Bonduelle": "Célia", "Bonpoint": "Julie", "BPCE": "Julie", "BPI France": "Fanny", "Brown Forman": "Julie", "Brut": "Julie", "BSH Electromenager": "Julie", "Buffalo Grill": "Julie", "Café Joyeux": "Julie", "Campari": "Julie", "Campus La Mouillère": "Julie", "Car2Go": "Julie", "Carapelli": "Célia", "CARSAT Bretagne": "Célia", "Cash Essentials": "Julie", "Castorama": "Célia", "Celio": "Julie", "Century 21 France FNP": "Fanny", "Chantiers de l'Atlantique": "Fanny", "China Lights Festival B.V.": "Julie", "Ciao Kombucha": "Célia", "Cirque de paname": "Julie", "Citadium": "Julie", "Citeo": "Célia", "Clarins": "Julie", "Click & Boat": "Julie", "CNED": "Julie", "Compagnie de Saint-Gobain": "Julie", "Compagnie des Alpes": "Julie", "Connetable": "Julie", "Conseil Regional de Bretagne": "Julie", "Cosmediet": "Célia", "Coty": "Julie", "Courte Paille": "Julie", "CPSF": "Julie", "Credit Agricole": "Julie", "Crédit Foncier": "Julie", "CRIDF": "Julie", "Crodino": "Célia", "CSIAM": "Julie", "Daimler": "Julie", "Dassault Systemes": "Célia", "Decathlon Pro": "Julie", "Delta Dore": "Julie", "Département 92": "Julie", "Departement de Loire Atlantique": "Fanny", "Dickson": "Julie", "Diderot Real Estate": "Julie", "Disney+": "Julie", "Distilleries et domaines de provence": "Célia", "Districo": "Julie", "Djoubo": "Julie", "Dunkin": "Julie", "EA": "Julie", "EBRO": "Julie", "Ecologic": "Julie", "EDENRED": "Julie", "Electrolux": "Julie", "Elida Beauty": "Célia", "Empreinte": "Julie", "Enercoop": "Julie", "Engie": "Fanny", "ENI": "Julie", "Equita": "Julie", "Espaces Atypiques": "Julie", "Essity": "Julie", "ETNA": "Julie", "Euro Protection Surveillance": "Célia", "EuropaPark": "Julie", "Evaneos": "Julie", "Exponantes": "Julie", "FDJ": "Julie", "Fédération Française de la Randonnée (FFRP)": "Julie", "Feu Vert": "Fanny", "Fiverr": "Julie", "Fluow": "Fanny", "Fondation Abbé Pierre": "Fanny", "Fondation Abritée": "Julie", "Froneri": "Célia", "Galeries Lafayette": "Julie", "Gaz de Bordeaux": "Julie", "Grain de Malice": "Fanny", "GreenLubéron": "Julie", "Groupama Centre Manche": "Julie", "Groupama Loire Bretagne": "Julie", "GROUPE BOUYGUES (Bouygues SA)": "Julie", "GROUPE BOUYGUES (Immobilier)": "Julie", "GROUPE BOUYGUES (Telecom)": "Fanny", "Groupe Doux": "Julie", "Groupe La Poste": "Fanny", "Groupe Lapeyre": "Fanny", "Groupe Nestle": "Julie", "GSK": "Julie", "Hager Elec.": "Célia", "Haier": "Julie", "Haleon": "Célia", "Harmonie Mutuelle": "Célia", "Haw Par Corporation": "Célia", "Heineken": "Fanny", "Herta": "Julie", "HomeExchange": "Julie", "Humanis": "Julie", "Ibis": "Julie", "Inaporc": "Célia", "Incard": "Célia", "Inserm": "Julie", "Inter Beaujolais": "Julie", "Inter Rhône": "Julie", "Interprofessionnelle Auvergne Rhone Alpes": "Julie", "Intersnack": "Célia", "ITM ALIMENTAIRE INTERNATIONAL": "Julie", "IZNEO": "Julie", "Jacadi": "Célia", "Jacomo": "Julie", "JCDecaux": "Julie", "JD Sports": "Julie", "Jean Henaff SAS": "Julie", "Jean Louis David": "Julie", "KingFisher": "Célia", "Komilfo": "Julie", "Krys": "Fanny", "La Banque Postale": "Julie", "La boucherie": "Julie", "La Croix Rouge": "Julie", "La Nouvelle Agriculture": "Julie", "La Redoute": "Fanny", "La Sommeliere": "Julie", "Laïta": "Célia", "Lamaison,fr": "Julie", "Legrand": "Julie", "Lenovo": "Julie", "Lenovo_DK": "Julie", "Lenovo_UK": "Julie", "Les Héritières": "Julie", "LFP": "Julie", "Lidl": "Julie", "Lindt & Sprüngli AG": "Célia", "Lipault - Samsonite": "Julie", "LIVI": "Fanny", "Logis-Hotel": "Julie", "Longchamp": "Julie", "L'Oréal": "Célia", "Loxam": "Julie", "Lundbeck": "Julie", "LVMH": "Julie", "Lysi": "Julie", "Malakoff Humanis": "Julie", "Mars": "Célia", "Materne": "Célia", "MBA Mutuelles": "Julie", "MBDA": "Fanny", "McCormick": "Julie", "McDonald's": "Célia", "MEDEF": "Julie", "Merck": "Julie", "Merial": "Julie", "Mewo": "Julie", "MMA": "Julie", "MonAssuranceBTP": "Julie", "Mondelez International": "Célia", "Monoprix": "Julie", "MSD": "Julie", "Mutuelle Generale": "Julie", "Mutuelle Intégrance": "Célia", "Nactalia": "Julie", "NAPAQARO": "Julie", "Naturalia": "Julie", "Nature Addict": "Julie", "Nausica": "Julie", "Netatmo": "Julie", "Neuflize": "Julie", "Nomad Foods": "Julie", "Novartis": "Julie", "Novo Nordisk": "Fanny", "Nutrition & Santé": "Célia", "OceanSpray": "Julie", "Omega Pharma": "Julie", "Only Lyon": "Julie", "ONTT": "Julie", "Oogarden": "Julie", "OPCO Mobilités": "Julie", "Orange": "Julie", "Orano": "Julie", "ORISHA": "Fanny", "Orkatax": "Julie", "Paramount": "Fanny", "Paris Musketeers": "Julie", "Pastis Henri Bardouin": "Julie", "Pathe Gaumont": "Julie", "Paul Hartmann SA": "Julie", "Pavillon France": "Julie", "Paypal": "Fanny", "Paysan Breton": "Fanny", "Peugeot": "Julie", "Pfizer": "Célia", "PHARMA DOM Orkyn": "Julie", "Photomaton": "Julie", "Pierre Fabre": "Célia", "Pimkie": "Julie", "Poltronesofa": "Julie", "Pompotes": "Célia", "Primark": "Fanny", "Princesse Amandine": "Julie", "Printemps": "Julie", "PRO BTP": "Julie", "Procter et Gamble": "Julie", "Projet R": "Julie", "Promod": "Julie", "Prysmian": "Julie", "PUIG": "Julie", "Pur Natur": "Julie", "PwC": "Julie", "Qobuzz": "Julie", "Redbull": "Célia", "Region IDF": "Julie", "Renault": "Julie", "Reporters sans Frontières": "Julie", "REXEL": "Julie", "Rivadouce": "Julie", "RWE": "Julie", "Samsung": "Célia", "Sante Clair": "Julie", "SAS Ets Horticoles Georges Truffaut": "Julie", "Savencia": "Fanny", "Saveol": "Célia", "SCA": "Julie", "Sector Alarm": "Julie", "Sensee": "Julie", "Sephora": "Julie", "Shopfully": "Julie", "ShowRoomPrivee": "Fanny", "ShowRoomPrivee_BE": "Fanny", "Siemens": "Julie", "Simone Perèle": "Julie", "Size Factory": "Julie", "Slatch": "Julie", "SMAPRO BTP": "Julie", "SMCP": "Julie", "SNCF": "Julie", "Social builder": "Julie", "Societe Publique Regionale des Pays de Loire": "Julie", "Sodiaal": "Fanny", "SOFIDY": "Julie", "Sofidy": "Julie", "Solinest": "Julie", "Solocal": "Julie", "SOS Village Enfants": "Julie", "Spotify": "Julie", "STANLEY BLACK & DECKER FRANCE SAS": "Julie", "Stellantis": "Célia", "Straumann": "Célia", "Suzuki": "Julie", "Swarovski": "Julie", "SYCTOM": "Julie", "Tendriade": "Julie", "Terrena": "Fanny", "The Fork": "Julie", "The Kooples": "Julie", "The Lego Group": "Célia", "The Shop": "Célia", "Twinings": "Célia", "UEFA": "Julie", "UNIBAIL RODAMCO WESTFIELD": "Célia", "Unicef": "Julie", "Unilever": "Julie", "UTPF": "Julie", "Valobat": "Julie", "Vanessa Bruno": "Julie", "Vattenfall": "Julie", "VertBaudet": "Julie", "VICE MEDIA": "Julie", "Vileda": "Julie", "Ville de Marseille": "Julie", "Ville de Rennes": "Fanny", "Vin de bourgogne": "Célia", "Vingt et un mars": "Fanny", "VISA": "Julie", "VIVA TECHNOLOGY": "Célia", "Weleda": "Fanny", "Wure": "Julie", "ZODIO": "Julie"}, "ownerEmails": {"Julie": "julie.parrat@umandots.com", "Célia": "celia.chelah@umandots.com", "Fanny": "fanny.bazin@umandots.com", "Nawfel": "nawfel.abouayach@umandots.com", "Nour": "nour.elbellaj@umandots.com", "Nicolas": "nicolas.dosreisborges@umandots.com"}, "fallbackOwner": "Julie", "teamEmail": "team@umandots.com", "deadline": {"minBusinessDays": 5, "maxDays": 30}, "dropdowns": {"objectives": ["Awareness", "Reach", "Video Views", "Traffic", "Traffic to Website", "Traffic to App", "Engagement", "Lead Generation", "Leads", "Sales", "Catalog Sales", "App Promotion", "App Install", "App Installs", "App Conversions"], "levers": ["Audio", "Display", "Habillage", "Native", "VOL : In-Stream", "VOL : Out-Stream", "FAST / AVOD", "BVOD", "SVOD", "Youtube", "Paid Social", "DOOH"]}, "leverRules": {"Audio": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast"], "formats": ["Audio"], "placements": [], "assets": [], "buyTypes": ["CPEcoute"]}, "Display": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast", "TF1", "M6+", "FTV", "CANAL+", "RMC", "Netflix", "Amazon Prime", "Disney", "Meta", "Tiktok", "Snapchat"], "formats": ["Statique IAB"], "placements": [], "assets": [], "buyTypes": ["CPClic", "CPVisite", "CPLead"]}, "Habillage": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast", "TF1", "M6+", "FTV", "CANAL+", "RMC", "Netflix", "Amazon Prime", "Disney", "Meta", "Tiktok", "Snapchat"], "formats": ["Statique IAB"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix", "Statique"], "buyTypes": ["CPClic", "CPVisite", "CPLead"]}, "Native": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast", "TF1", "M6+", "FTV", "CANAL+", "RMC", "Netflix", "Amazon Prime", "Disney", "Meta", "Tiktok", "Snapchat"], "formats": ["Statique IAB"], "placements": [], "assets": [], "buyTypes": ["CPClic", "CPVisite", "CPLead"]}, "VOL : In-Stream": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast", "TF1", "M6+", "FTV", "CANAL+", "RMC", "Netflix", "Amazon Prime", "Disney", "Meta", "Tiktok", "Snapchat"], "formats": ["VOL"], "placements": [], "assets": ["6s", "10s", "20s", "10s/20s", "20s/30s", "30s", "15s", "25s", "Mix"], "buyTypes": ["CPVue 100%"]}, "VOL : Out-Stream": {"supports": ["Deezer", "Spotify", "Radio", "Youtube", "Podcast", "TF1", "M6+", "FTV", "CANAL+", "RMC", "Netflix", "Amazon Prime", "Disney", "Meta", "Tiktok", "Snapchat"], "formats": ["VOL"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix"], "buyTypes": ["CPVue 100%"]}, "FAST / AVOD": {"supports": [], "formats": ["VOL"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix"], "buyTypes": ["CPVue 100%"]}, "BVOD": {"supports": ["TF1", "M6+", "FTV", "CANAL+", "RMC"], "formats": ["VOL"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix"], "buyTypes": ["CPVue 100%"]}, "SVOD": {"supports": ["Netflix", "Amazon Prime", "Disney"], "formats": ["VOL"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix"], "buyTypes": ["CPVue 100%"]}, "Youtube": {"supports": ["Youtube"], "formats": ["In-stream Skippable", "In-stream non-skippable", "Bumper", "In-feed", "Shorts"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix"], "buyTypes": ["CPReach", "CPVue 100%", "CPTrueview", "CPClic", "CPVisite", "CPInstall", "CPLead"]}, "Paid Social": {"supports": ["Meta", "Tiktok", "Snapchat"], "formats": ["Statique", "VOL"], "placements": ["Feed", "Stories", "Reels", "Feed/ Stories/ Reels", "Stories/ Reels", "Feed/ Reels", "In stream", "Multi"], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix", "Statique"], "buyTypes": ["CPReach", "CPVue 100%", "CPThruplay", "CPClic", "CPEngagement", "CPLPV", "CPLead", "CPVisite", "CPInstall"]}, "DOOH": {"supports": [], "formats": ["Statique", "VOL"], "placements": [], "assets": ["6s", "10s", "15s", "20s", "25s", "30s", "Mix", "Statique"], "buyTypes": ["CPReach", "CPVue 100%"]}}};
+// ✅ Supprime supports inutiles
+['Display','Habillage','Native','VOL : In-Stream','VOL : Out-Stream'].forEach(l=>{
+  if(CFG.leverRules[l]) CFG.leverRules[l].supports=[];
+});
+
+// ✅ Correction métier : on enlève les supports UNIQUEMENT pour ces leviers
+['Display', 'Habillage', 'Native', 'VOL : In-Stream', 'VOL : Out-Stream'].forEach(lever => {
+  if (CFG.leverRules[lever]) {
+    CFG.leverRules[lever].supports = [];
+  }
+});
+
+const $ = id => document.getElementById(id);
+
+function fill(sel, arr, ph='Sélectionner') {
+  sel.innerHTML = '';
+
+  const o = document.createElement('option');
+  o.value = '';
+  o.textContent = ph;
+  sel.appendChild(o);
+
+  (arr || []).forEach(v => {
+    const x = document.createElement('option');
+    x.value = v;
+    x.textContent = v;
+    sel.appendChild(x);
+  });
+}
+
+function businessDays(start, end) {
+  let c = 0;
+
+  const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const t = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+
+  while (cur <= t) {
+    const d = cur.getDay();
+
+    if (d !== 0 && d !== 6) {
+      c++;
+    }
+
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  return c;
+}
+
+function syncOwner() {
+  const adv = $('advertiser').value.trim();
+  $('owner').innerText = CFG.accountAssignment[adv] || CFG.fallbackOwner;
+}
+
+function syncDeadlineHint() {
+  const hint = $('deadlineHint');
+
+  if (!$('deadline').value) {
+    hint.textContent = 'Le délai standard minimum est de 5 jours ouvrés.';
+    return;
+  }
+
+  const d = new Date($('deadline').value + 'T00:00:00');
+  const bd = businessDays(new Date(), d);
+
+  hint.textContent = 'Délai estimé : ' + bd + ' jour(s) ouvrés.';
+
+  if (bd < CFG.deadline.minBusinessDays && !$('urgentExceptional').checked) {
+    hint.textContent = 'Le délai standard minimum est de 5 jours ouvrés. Pour une demande hors délai, cochez « Urgence exceptionnelle ».';
+  }
+}
+
+function wrap(label, name, node, cls='c3') {
+  const d = document.createElement('div');
+  d.className = 'f ' + cls;
+  d.dataset.wrap = name;
+
+  const l = document.createElement('label');
+  l.textContent = label;
+
+  d.appendChild(l);
+  d.appendChild(node);
+
+  return d;
+}
+
+function createSupportMulti() {
+  const container = document.createElement('div');
+  container.className = 'multi-support';
+
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.dataset.field = 'support';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'fake-select-btn';
+  btn.dataset.supportButton = '1';
+  btn.textContent = 'Sélectionner un ou plusieurs supports';
+
+  const panel = document.createElement('div');
+  panel.className = 'checklist';
+  panel.dataset.supportPanel = '1';
+
+  btn.addEventListener('click', () => panel.classList.toggle('open'));
+
+  document.addEventListener('click', (e) => {
+    if (!container.contains(e.target)) {
+      panel.classList.remove('open');
+    }
+  });
+
+  container.appendChild(hidden);
+  container.appendChild(btn);
+  container.appendChild(panel);
+
+  return container;
+}
+
+function setSupportChecklist(container, opts) {
+  const hidden = container.querySelector('[data-field="support"]');
+  const btn = container.querySelector('[data-support-button]');
+  const panel = container.querySelector('[data-support-panel]');
+
+  panel.innerHTML = '';
+  hidden.value = '';
+
+  if (!opts || opts.length === 0) {
+    btn.textContent = 'Aucun support disponible';
+    btn.disabled = true;
+    return;
+  }
+
+  btn.disabled = false;
+
+  if (opts.length === 1) {
+    hidden.value = opts[0];
+    btn.textContent = opts[0];
+    btn.disabled = true;
+    return;
+  }
+
+  btn.textContent = 'Sélectionner un ou plusieurs supports';
+
+  opts.forEach(v => {
+    const row = document.createElement('label');
+    row.className = 'check-item';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = v;
+
+    cb.addEventListener('change', () => {
+      const selected = Array.from(panel.querySelectorAll('input:checked')).map(x => x.value);
+
+      hidden.value = selected.join(' | ');
+
+      btn.textContent = selected.length
+        ? (selected.length <= 2 ? selected.join(' | ') : selected.length + ' supports sélectionnés')
+        : 'Sélectionner un ou plusieurs supports';
+    });
+
+    const span = document.createElement('span');
+    span.textContent = v;
+
+    row.appendChild(cb);
+    row.appendChild(span);
+    panel.appendChild(row);
+  });
+}
+
+function setOpts(box, name, opts) {
+  const wrapEl = box.querySelector('[data-wrap="' + name + '"]');
+
+  if (name === 'support') {
+    const field = wrapEl.querySelector('.multi-support');
+
+    if (!opts || opts.length === 0) {
+      wrapEl.classList.add('hidden');
+      setSupportChecklist(field, []);
+      return;
+    }
+
+    wrapEl.classList.remove('hidden');
+    setSupportChecklist(field, opts);
+    return;
+  }
+
+  const field = wrapEl.querySelector('[data-field="' + name + '"]');
+
+  if (!opts || opts.length === 0) {
+    wrapEl.classList.add('hidden');
+    field.innerHTML = '';
+    field.disabled = true;
+    field.value = '';
+    return;
+  }
+
+  wrapEl.classList.remove('hidden');
+  field.disabled = false;
+
+  fill(field, opts, field.dataset.ph || 'Sélectionner');
+
+  if (opts.length === 1) {
+    field.value = opts[0];
+    field.disabled = true;
+  }
+}
+
+function applyRules(box) {
+  const lever = box.querySelector('[data-field="lever"]').value;
+
+  const r = CFG.leverRules[lever] || {
+    supports: [],
+    formats: [],
+    placements: [],
+    assets: [],
+    buyTypes: []
+  };
+
+  setOpts(box, 'support', r.supports);
+  setOpts(box, 'format', r.formats);
+  setOpts(box, 'placement', r.placements);
+  setOpts(box, 'asset', r.assets);
+  setOpts(box, 'buyType', r.buyTypes);
+}
+
+function addLine() {
+  const box = document.createElement('div');
+  box.className = 'line';
+
+  const idx = $('lines').children.length + 1;
+
+  box.innerHTML = '<div class="lh"><strong>Ligne média ' + idx + '</strong><button type="button" class="btn danger">Supprimer</button></div>';
+
+  const g = document.createElement('div');
+  g.className = 'grid';
+
+  const lineStartDate = document.createElement('input');
+  lineStartDate.dataset.field = 'lineStartDate';
+  lineStartDate.type = 'date';
+  lineStartDate.value = $('startDate').value || '';
+  lineStartDate.min = $('startDate').min || '';
+
+  const lineEndDate = document.createElement('input');
+  lineEndDate.dataset.field = 'lineEndDate';
+  lineEndDate.type = 'date';
+  lineEndDate.value = $('endDate').value || '';
+  lineEndDate.min = $('startDate').min || '';
+
+  const lever = document.createElement('select');
+  lever.dataset.field = 'lever';
+  lever.dataset.ph = 'Sélectionner un levier';
+  fill(lever, CFG.dropdowns.levers, 'Sélectionner un levier');
+
+  const supportWrap = createSupportMulti();
+
+  const format = document.createElement('select');
+  format.dataset.field = 'format';
+  format.dataset.ph = 'Sélectionner un format';
+
+  const placement = document.createElement('select');
+  placement.dataset.field = 'placement';
+  placement.dataset.ph = 'Sélectionner un placement';
+
+  const asset = document.createElement('select');
+  asset.dataset.field = 'asset';
+  asset.dataset.ph = 'Sélectionner un asset';
+
+  const buyType = document.createElement('select');
+  buyType.dataset.field = 'buyType';
+  buyType.dataset.ph = "Sélectionner un type d'achat";
+
+  const device = document.createElement('input');
+  device.dataset.field = 'device';
+  device.placeholder = 'Ex. Multi / Mobile / CTV';
+
+  const optimization = document.createElement('input');
+  optimization.dataset.field = 'optimizationKpi';
+  optimization.placeholder = 'Ex. Reach / Thruplay / LPV';
+
+  const budget = document.createElement('input');
+  budget.dataset.field = 'budget';
+  budget.type = 'number';
+  budget.min = '0';
+  budget.step = '0.01';
+
+  g.append(
+    wrap('Date de début', 'lineStartDate', lineStartDate, 'c2'),
+    wrap('Date de fin', 'lineEndDate', lineEndDate, 'c2'),
+    wrap('Levier', 'lever', lever),
+    wrap('Support', 'support', supportWrap),
+    wrap('Format', 'format', format),
+    wrap('Placement', 'placement', placement),
+    wrap('Assets', 'asset', asset),
+    wrap("Type d'achat", 'buyType', buyType),
+    wrap('Device', 'device', device),
+    wrap('Optimisation', 'optimizationKpi', optimization),
+    wrap('Sous-budget', 'budget', budget, 'c2')
+  );
+
+  box.appendChild(g);
+  $('lines').appendChild(box);
+
+  applyRules(box);
+
+  lever.addEventListener('change', () => applyRules(box));
+
+  lineStartDate.addEventListener('change', () => {
+    if (lineEndDate.value && lineEndDate.value < lineStartDate.value) {
+      lineEndDate.value = lineStartDate.value;
+    }
+
+    lineEndDate.min = lineStartDate.value || $('startDate').min || '';
+  });
+
+  box.querySelector('.danger').addEventListener('click', () => {
+    box.remove();
+
+    [...$('lines').children].forEach((x, i) => {
+      x.querySelector('strong').textContent = 'Ligne média ' + (i + 1);
+    });
+  });
+}
+
+function payload() {
+  const adv = $('advertiser').value.trim();
+  const owner = CFG.accountAssignment[adv] || CFG.fallbackOwner;
+
+  return {
+    advertiser: adv,
+    accountOwner: owner,
+    ownerEmail: CFG.ownerEmails[owner],
+    teamEmail: CFG.teamEmail,
+    campaignName: $('campaignName').value.trim(),
+    objective: $('objective').value,
+    targetAudience: $('targetAudience').value.trim(),
+    geo: $('geo').value.trim(),
+    startDate: $('startDate').value,
+    endDate: $('endDate').value,
+    deadline: $('deadline').value,
+    urgentExceptional: $('urgentExceptional').checked,
+    agencyContactName: $('agencyContactName').value.trim(),
+    agencyContactEmail: $('agencyContactEmail').value.trim(),
+    agencyContactCc: $('agencyContactCc') ? $('agencyContactCc').value.trim() : '',
+    agencyName: $('agencyName').value.trim(),
+    budgetTotal: $('budgetTotal').value,
+    agencyComments: $('agencyComments').value.trim(),
+    mediaLines: [...$('lines').children].map(box => {
+      const row = {};
+
+      box.querySelectorAll('[data-field]').forEach(f => {
+        row[f.dataset.field] = f.value || '';
+      });
+
+      return row;
+    }).filter(r => Object.values(r).some(Boolean))
+  };
+}
+
+function hideMsgs() {
+  $('ok').style.display = 'none';
+  $('ko').style.display = 'none';
+}
+
+function show(id, msg) {
+  const el = $(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function showSuccessOverlay() {
+  const overlay = $('confirmWrap');
+  overlay.classList.remove('show');
+
+  void overlay.offsetWidth;
+
+  overlay.classList.add('show');
+}
+
+function hideSuccessOverlay() {
+  $('confirmWrap').classList.remove('show');
+}
+
+function validate() {
+  if ($('endDate').value && $('startDate').value && $('endDate').value < $('startDate').value) {
+    return 'La date de fin doit être postérieure ou égale à la date de début.';
+  }
+
+  if (!$('deadline').value) {
+    return 'Merci de sélectionner une deadline.';
+  }
+
+  const d = new Date($('deadline').value + 'T00:00:00');
+  const max = new Date();
+  max.setDate(max.getDate() + CFG.deadline.maxDays);
+
+  const bd = businessDays(new Date(), d);
+
+  if (d > max) {
+    return 'La deadline doit être au maximum à J+30.';
+  }
+
+  if (bd < CFG.deadline.minBusinessDays && !$('urgentExceptional').checked) {
+    return 'Le délai standard minimum est de 5 jours ouvrés. Cochez « Urgence exceptionnelle » pour une demande hors délai.';
+  }
+
+  const lineBoxes = [...$('lines').children];
+
+  for (let i = 0; i < lineBoxes.length; i++) {
+    const box = lineBoxes[i];
+
+    const lineStart = box.querySelector('[data-field="lineStartDate"]')?.value || '';
+    const lineEnd = box.querySelector('[data-field="lineEndDate"]')?.value || '';
+
+    if (lineStart && lineEnd && lineEnd < lineStart) {
+      return 'La date de fin de la ligne média ' + (i + 1) + ' doit être postérieure ou égale à sa date de début.';
+    }
+
+    if (lineStart && $('startDate').value && lineStart < $('startDate').value) {
+      return 'La date de début de la ligne média ' + (i + 1) + ' ne peut pas être antérieure à la date de début globale.';
+    }
+
+    if (lineEnd && $('endDate').value && lineEnd > $('endDate').value) {
+      return 'La date de fin de la ligne média ' + (i + 1) + ' ne peut pas être postérieure à la date de fin globale.';
+    }
+  }
+
+  return null;
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+
+  hideMsgs();
+
+  const err = validate();
+
+  if (err) {
+    show('ko', err);
+    return;
+  }
+
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours…';
+
+  try {
+    const powerAutomateUrl = 'https://defaultd52c9ea17c2147b182a333a74b1f74.b8.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/6ef937d8da5e4875916db3a27e0aebbd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=kqaUa2k3Ll_SHq6W9dpznZRIAq6FH85L-6DpwQyMa8Q';
+
+    const body = JSON.stringify(payload());
+
+    const sent = navigator.sendBeacon(
+      powerAutomateUrl,
+      new Blob([body], { type: 'text/plain;charset=UTF-8' })
+    );
+
+    if (!sent) {
+      throw new Error("L'envoi vers Power Automate n'a pas pu être déclenché.");
+    }
+
+    resetForm(true);
+    showSuccessOverlay();
+
+  } catch (error) {
+    show('ko', error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Envoyer le brief';
+  }
+}
+
+function resetForm(skipMsg) {
+  $('form').reset();
+  $('owner').innerText = '';
+  $('lines').innerHTML = '';
+
+  addLine();
+
+  if (!skipMsg) {
+    hideMsgs();
+  }
+
+  syncDeadlineHint();
+}
+
+function syncLineDatesFromGlobal() {
+  [...$('lines').children].forEach(box => {
+    const lineStart = box.querySelector('[data-field="lineStartDate"]');
+    const lineEnd = box.querySelector('[data-field="lineEndDate"]');
+
+    if (lineStart && !lineStart.value) {
+      lineStart.value = $('startDate').value || '';
+    }
+
+    if (lineEnd && !lineEnd.value) {
+      lineEnd.value = $('endDate').value || '';
+    }
+  });
+}
+
+function init() {
+  Object.keys(CFG.accountAssignment).sort((a, b) => a.localeCompare(b, 'fr')).forEach(v => {
+    const o = document.createElement('option');
+    o.value = v;
+    $('advertisers').appendChild(o);
+  });
+
+  fill($('objective'), CFG.dropdowns.objectives, 'Sélectionner un objectif');
+
+  const today = new Date();
+  const max = new Date();
+
+  max.setDate(max.getDate() + CFG.deadline.maxDays);
+
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+
+  ['startDate', 'endDate'].forEach(id => {
+    $(id).min = iso(today);
+  });
+
+  let minDeadline = new Date(today);
+  let addedDays = 0;
+
+  while (addedDays < CFG.deadline.minBusinessDays) {
+    minDeadline.setDate(minDeadline.getDate() + 1);
+
+    const day = minDeadline.getDay();
+
+    if (day !== 0 && day !== 6) {
+      addedDays++;
+    }
+  }
+
+  $('deadline').min = iso(minDeadline);
+  $('deadline').max = iso(max);
+
+  addLine();
+
+  $('advertiser').addEventListener('input', syncOwner);
+  $('deadline').addEventListener('change', syncDeadlineHint);
+  $('urgentExceptional').addEventListener('change', syncDeadlineHint);
+  $('addLine').addEventListener('click', () => addLine());
+  $('resetBtn').addEventListener('click', resetForm);
+  $('form').addEventListener('submit', submitForm);
+  $('closeConfirm').addEventListener('click', hideSuccessOverlay);
+
+  $('newBriefBtn').addEventListener('click', () => {
+    hideSuccessOverlay();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('startDate').addEventListener('change', syncLineDatesFromGlobal);
+  $('endDate').addEventListener('change', syncLineDatesFromGlobal);
+
+  syncDeadlineHint();
+}
+
+init();</script></body></html>
